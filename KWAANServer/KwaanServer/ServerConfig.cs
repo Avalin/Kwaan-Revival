@@ -11,7 +11,7 @@ namespace KwaanServer;
 internal sealed record ServerConfig
 {
     internal const string FileName = "server_config.txt";
-    internal const string HelpFolder = "Help";
+    internal const string SetupFolder = "Setup";
     internal const string ExplanationName = "Settings explained.txt";
 
     /// <summary>Whether Dwaals that are not on the list may join.</summary>
@@ -90,7 +90,7 @@ internal sealed record ServerConfig
 
     /// <summary>Only the settings, so that they are easy to find. <see cref="Explanation"/> goes into a file of its own.</summary>
     internal string ToText() => $"""
-        # What each setting does: see "{ExplanationName}" in the folder "{HelpFolder}"
+        # What each setting does: see "{ExplanationName}" in the folder "{SetupFolder}"
 
         name = {World.Name}
         text = {World.Text}

@@ -21,9 +21,7 @@ KWAAN is back! This server replaces the one that Ankama closed. You play with th
 |---|---|---|
 | 🏠 | `release\KWAANServer-Windows` | **The server for Windows.** After the first start, your world and your Dwaals are saved in it too |
 | 🐧 | `release\KWAANServer-Linux` | The server for Linux |
-| 📄 | `release\config.xml` | For the game, to write an address into it by hand |
 | 🔧 | `KWAANServer` | The source code. You only need it to change something |
-| 📚 | `Reference` | The original game, the research and the videos |
 
 ---
 
@@ -37,7 +35,7 @@ You need KWAAN in your Steam library, and the file `config.xml`. The person with
 
 That's all! 🎉 To go to another server later, open `config.xml` in Notepad and change the address in it.
 
-> 📄 **You only got an address?** Take the `config.xml` from the folder `release`, open it in Notepad, and write the address where `masterHost` says `127.0.0.1`.
+> 📄 **You only got an address?** Take the `config.xml` from the folder `Setup` of a new copy of the server, open it in Notepad, and write the address where `masterHost` says `127.0.0.1`.
 
 > 💡 **Nothing happens when you press "Create"?** Someone else already has that name, or the owner has to let you in first.
 
@@ -48,7 +46,7 @@ That's all! 🎉 To go to another server later, open `config.xml` in Notepad and
 1. ▶️ Double-click `KwaanServer.exe` in the folder `release\KWAANServer-Windows`.
 2. 🛡️ Windows may ask about the network. Allow **private and public** networks if friends should join.
 3. ⏳ Wait until the window says **Ready**.
-4. 📄 Join it like everyone else: copy `config.xml` from the new folder `For all players` next to your `Kwaan.exe`.
+4. 📄 Join it like everyone else: copy `config.xml` from the folder `Setup` next to your `Kwaan.exe`.
 5. 🎮 Start KWAAN **in Steam**.
 
 To stop, type `stop` into the server's window, or just close it. Your world is saved.
@@ -67,9 +65,8 @@ To stop, type `stop` into the server's window, or just close it. Your world is s
 | ▶️ | `KwaanServer.exe` | starts the server |
 | 🔧 | `server_config.txt` | your settings |
 | 👥 | `players.txt` | who has joined, and who is blocked |
-| 🎮 | `For all players` | the `config.xml` for everyone who plays |
+| 🎮 | `Setup` | the `config.xml` for everyone who plays, and the guide |
 | 💾 | `Save` | your world and all Dwaals |
-| ❓ | `Help` | explanations |
 
 Keep all of this together in a folder of its own. You can put that folder anywhere, also into the game's folder. Next to `Kwaan.exe` itself, only `config.xml` is needed.
 
@@ -80,7 +77,7 @@ Keep all of this together in a folder of its own. You can put that folder anywhe
 | 🎮 | `config.xml` | **everyone who plays, you too.** The same file for all | only the address and the port |
 | 🔧 | `server_config.txt` | only the server | all [settings](#-settings) |
 
-The server makes `config.xml` by itself, in its folder `For all players`. There is also an empty one in `release`, to write an address into it by hand.
+You find `config.xml` in the server's folder `Setup`. The server writes its own address into it at every start, so take it **after** the first start.
 
 > 🏡 **At first, the file only works at home.** The server finds this computer's address in your home network, for example `192.168.1.9`, and nobody outside can reach that. For friends who live elsewhere, it needs [another address](#-invite-your-friends). The file itself says from where it works.
 
@@ -104,7 +101,7 @@ The server makes `config.xml` by itself, in its folder `For all players`. There 
 1. 🔎 Search the web for **"what is my IP"**. You need the address with four numbers, like `203.0.113.5`.
 2. ✏️ Open `server_config.txt` and write it down there: `address = 203.0.113.5`
 3. 📡 In your router, forward port **33679** as **UDP** to this computer. Routers call this "port forwarding".
-4. ▶️ Start the server again, and send your friends the new `config.xml` from `For all players`. Put it next to your own `Kwaan.exe` too.
+4. ▶️ Start the server again, and send your friends the new `config.xml` from `Setup`. Put it next to your own `Kwaan.exe` too.
 
 > 🔁 **Your friends get in, but you don't?** Many routers can't lead you to your own public address. The server's window tells you. Then write `127.0.0.1` as the address into the `config.xml` next to your own game.
 
@@ -115,7 +112,7 @@ Tailscale makes a private network between computers that you choose. Nobody else
 1. 📥 Install Tailscale on this computer. Your friends install it too, and you invite them into your network.
 2. 🔎 Look up this computer's number in Tailscale. It starts with **100**.
 3. ✏️ Open `server_config.txt` and write it down there: `address = 100.101.102.103`
-4. ▶️ Start the server again, and send your friends the new `config.xml` from `For all players`. Put it next to your own `Kwaan.exe` too.
+4. ▶️ Start the server again, and send your friends the new `config.xml` from `Setup`. Put it next to your own `Kwaan.exe` too.
 
 You don't have to change anything in your router. 👍 Always start Tailscale before the server.
 
@@ -165,7 +162,7 @@ Three kinds of people take part:
    ```
 2. ▶️ Start your server again.
 3. ⏳ Wait until the owner of the list allows your world. Your window tells you.
-4. 🎮 To play yourself, take the `config.xml` from `For all players`, and start KWAAN in Steam.
+4. 🎮 To play yourself, take the `config.xml` from `Setup`, and start KWAAN in Steam.
 
 - 🕵️ **Your address stays hidden** from the players.
 - 📜 **Your rules still count** in your world: your settings, and your `players.txt`.
@@ -176,7 +173,7 @@ Three kinds of people take part:
 
 1. ✏️ Open `server_config.txt` and write: `other-worlds = yes`
 2. 📡 [Set up your address](#-invite-your-friends) as usual. If you use the internet, forward **33679 to 33699** instead of just one port. Each world needs its own.
-3. 📨 Give the owners of the worlds your address, and give the players the `config.xml` from `For all players`.
+3. 📨 Give the owners of the worlds your address, and give the players the `config.xml` from `Setup`.
 4. ✅ When a new world knocks, your window shows it. Let it in, for example with `allow-world Berlin`.
 
 | Type this | What happens |
@@ -219,13 +216,13 @@ chmod +x KwaanServer
 
 Everything else is the same as on Windows: the same settings, files and commands.
 
-- 🔁 **Start it with the computer:** the file `Help/kwaan.service` in that folder explains how.
+- 🔁 **Start it with the computer:** the file `Setup/kwaan.service` in that folder explains how.
 - 🧱 **Firewall:** `sudo ufw allow 33679/udp`, or for a list `sudo ufw allow 33679:33699/udp`
 - 🕛 **Wrong time for a new day?** For example: `sudo timedatectl set-timezone Europe/Berlin`
 - ⌨️ **No window?** Write names into `players.txt` or `worlds.txt` while the server runs. It notices.
 - 🐳 **Better without Docker,** because it hides where players come from.
 
-⚠️ **You've already started the server in that folder?** Then your world is in it. Copy only `KwaanServer.exe` and the folder `Help` for the other person.
+⚠️ **You've already started the server in that folder?** Then your world is in it. Give the other person only `KwaanServer.exe`, and `Guide.txt` from `Setup`. The other files have your address and your players in them.
 
 🚚 **Moving to another computer?** Stop the server, and take `Save`, `server_config.txt` and `players.txt` with you. If you have a list, take `worlds.txt` too.
 
@@ -237,7 +234,7 @@ Everything else is the same as on Windows: the same settings, files and commands
 2. Change what comes after a `=`, and save it.
 3. ▶️ Start the server again.
 
-`Settings explained.txt` in the folder `Help` explains everything in more detail.
+`Settings explained.txt` in the folder `Setup` explains everything in more detail.
 
 | | Setting | Usual | What it does |
 |---|---|---|---|
@@ -289,6 +286,5 @@ Made a mistake? The server tells you which line is wrong. Delete the file to sta
 ## 🤓 More
 
 - [Behind the scenes](KWAANServer/TECHNICAL.md): how it works, how safe it is, what was tested, and which rules are my guesses
-- [The research](Reference/Research/README.md): everything that was found out about the original game
 
 **What changes in the game's folder?** Only `config.xml` is added. It tells the game where the server is. Delete it to undo that.

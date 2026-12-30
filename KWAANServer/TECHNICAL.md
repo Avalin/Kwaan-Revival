@@ -110,7 +110,7 @@ Rituals need 4, 6, 8 and 4 dancers. The Bozzos hire some out for 150 maana each,
 
 ## Change something
 
-You need the .NET 11 SDK. Stop the server first. These two make the programs in the folder `release` again, and keep the save, the settings and the player list there. The text files and `config.xml` come from `KwaanServer\Extras`:
+You need the .NET 11 SDK. Stop the server first. These two make the programs in the folder `release` again, and keep the save, the settings and the player list there. The files in `Setup` come from `KwaanServer\Extras`:
 
 ```powershell
 dotnet publish KWAANServer\KwaanServer -p:PublishProfile=windows

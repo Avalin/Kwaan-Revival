@@ -47,8 +47,8 @@ internal static class Program
         try
         {
             var directory = Directory.CreateDirectory(path).FullName;
-            var help = Directory.CreateDirectory(Path.Combine(directory, ServerConfig.HelpFolder)).FullName;
-            File.WriteAllText(Path.Combine(help, ServerConfig.ExplanationName), ServerConfig.Explanation);
+            var setup = Directory.CreateDirectory(Path.Combine(directory, ServerConfig.SetupFolder)).FullName;
+            File.WriteAllText(Path.Combine(setup, ServerConfig.ExplanationName), ServerConfig.Explanation);
             var config = ServerConfig.LoadOrCreate(Path.Combine(directory, ServerConfig.FileName));
             window.Print("server", $"Settings: {Path.Combine(directory, ServerConfig.FileName)}");
             using IRunningServer server = config.List.Length > 0

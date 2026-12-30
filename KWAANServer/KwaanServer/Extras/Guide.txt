@@ -15,13 +15,13 @@ Everyone who plays needs the original game in Steam. The server itself needs not
      1. Copy this folder to where you want to keep it, and open a terminal in it.
      2. chmod +x KwaanServer
      3. ./KwaanServer
-     To start it together with the computer, look into the file kwaan.service in the folder "Help".
+     To start it together with the computer, look into the file kwaan.service in the folder "Setup".
 
 
 👫 PLAY TOGETHER - choose one way
 
   Open the file server_config.txt. The first start makes it. Change one line, save it, and start the server again.
-  What each line does is in the file "Settings explained.txt" in the folder "Help".
+  What each line does is in the file "Settings explained.txt" in the folder "Setup".
 
   🌍 Over the internet
      address = your public address
@@ -38,7 +38,8 @@ Everyone who plays needs the original game in Steam. The server itself needs not
 
 🎮 PLAY
 
-  Everyone puts the same file config.xml next to Kwaan.exe, you too. The server makes it for you, in the folder "For all players".
+  Everyone puts the same file config.xml next to Kwaan.exe, you too. It is in the folder "Setup".
+  The server writes its own address into it at every start, so take it after the first start.
   Then start KWAAN in Steam.
 
   Friends can join over the internet, but you can't? Many routers can't lead you to your own address.

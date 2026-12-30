@@ -23,9 +23,9 @@
 
   <!-- What people need besides the program, when it is built for passing on. -->
   <Target Name="AddExtras" AfterTargets="Publish" Condition="'$(PublishProfile)' != ''">
-    <Copy SourceFiles="Extras\Read me first.txt" DestinationFolder="$(PublishDir)Help" />
-    <Copy SourceFiles="Extras\kwaan.service" DestinationFolder="$(PublishDir)Help" Condition="$(RuntimeIdentifier.StartsWith('linux'))" />
-    <Copy SourceFiles="Extras\config.xml" DestinationFolder="$(PublishDir).." />
+    <Copy SourceFiles="Extras\Guide.txt" DestinationFolder="$(PublishDir)Setup" />
+    <Copy SourceFiles="Extras\kwaan.service" DestinationFolder="$(PublishDir)Setup" Condition="$(RuntimeIdentifier.StartsWith('linux'))" />
+    <Copy SourceFiles="Extras\config.xml" DestinationFolder="$(PublishDir)Setup" />
   </Target>
 
 </Project>

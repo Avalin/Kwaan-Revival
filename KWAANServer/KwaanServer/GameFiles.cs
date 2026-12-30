@@ -5,8 +5,6 @@ internal static class GameFiles
 {
     internal const string ConfigName = "config.xml";
 
-    private const string FolderName = "For all players";
-
     /// <summary>Makes the file. It is the same for everyone, because the game itself sends the player's Steam number.</summary>
     /// <param name="folder">Where the server keeps its files.</param>
     /// <param name="host">Where the games find the server.</param>
@@ -14,7 +12,7 @@ internal static class GameFiles
     /// <returns>The path of the file.</returns>
     internal static string Write(string folder, string host, int port, Reach reach)
     {
-        var directory = Directory.CreateDirectory(Path.Combine(folder, FolderName)).FullName;
+        var directory = Directory.CreateDirectory(Path.Combine(folder, ServerConfig.SetupFolder)).FullName;
         var limit = reach switch
         {
             Reach.ThisComputer => "ONLY FOR THIS COMPUTER: with 127.0.0.1, nobody else can join.",
