@@ -1,0 +1,6 @@
+<Project>
+  <!-- What gets passed on to others should not contain the folder names of this computer. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+</Project>

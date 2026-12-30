@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The program to start. Neither it nor anything it references may use the game's libraries. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The same on every computer, and Linux needs no language package for it. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConnectionTest" />
+    <InternalsVisibleTo Include="SafetyTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\List\List.csproj" />
+    <ProjectReference Include="..\Lobby\Lobby.csproj" />
+    <ProjectReference Include="..\World\World.csproj" />
+  </ItemGroup>
+
+  <!-- What people need besides the program, when it is built for passing on. -->
+  <Target Name="AddExtras" AfterTargets="Publish" Condition="'$(PublishProfile)' != ''">
+    <Copy SourceFiles="Extras\Read me first.txt" DestinationFolder="$(PublishDir)Help" />
+    <Copy SourceFiles="Extras\kwaan.service" DestinationFolder="$(PublishDir)Help" Condition="$(RuntimeIdentifier.StartsWith('linux'))" />
+    <Copy SourceFiles="Extras\config.xml" DestinationFolder="$(PublishDir).." />
+  </Target>
+
+</Project>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Our own game world. It must not reference any of the game's libraries. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>KwaanWorld</AssemblyName>
+    <RootNamespace>KwaanWorld</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConnectionTest" />
+    <InternalsVisibleTo Include="SafetyTest" />
+    <InternalsVisibleTo Include="WorldTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Drawing\StartingTree.txt" LogicalName="StartingTree.txt" />
+    <EmbeddedResource Include="Drawing\LaunchDayBranches.txt" LogicalName="LaunchDayBranches.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Game\Game.csproj" />
+    <ProjectReference Include="..\Network\Network.csproj" />
+  </ItemGroup>
+
+</Project>

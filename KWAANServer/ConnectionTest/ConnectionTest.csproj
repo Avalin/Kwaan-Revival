@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The game's libraries are only read from here. They belong to Ankama and uLink's makers, so they are not kept in this folder. -->
+    <GameLibraries>$(MSBuildThisFileDirectory)..\..\Reference\KWAAN\Kwaan_Data\Managed\</GameLibraries>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KwaanServer\KwaanServer.csproj" />
+    <ProjectReference Include="..\Lobby\Lobby.csproj" />
+    <ProjectReference Include="..\World\World.csproj" />
+    <ProjectReference Include="..\UnityStandIn\UnityStandIn.csproj" />
+    <Reference Include="uLobby" HintPath="$(GameLibraries)uLobby.dll" />
+    <Reference Include="uLink" HintPath="$(GameLibraries)uLink.dll" />
+    <Reference Include="uGameDB" HintPath="$(GameLibraries)uGameDB.dll" />
+    <Reference Include="Jboy" HintPath="$(GameLibraries)Jboy.dll" />
+    <Reference Include="Jboy.Core" HintPath="$(GameLibraries)Jboy.Core.dll" />
+    <Reference Include="CoreCommon" HintPath="$(GameLibraries)CoreCommon.dll" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The connection that the lobby and the world share. It must not reference any of the game's libraries. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>KwaanNetwork</AssemblyName>
+    <RootNamespace>KwaanNetwork</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SafetyTest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,52 @@
+🌳 KWAAN SERVER
+
+This makes your computer a server for the game KWAAN.
+Everyone who plays needs the original game in Steam. The server itself needs nothing else.
+
+
+▶️ START IT
+
+  🪟 Windows
+     1. Copy this folder to where you want to keep it. Your world will be saved in it.
+     2. Start KwaanServer.exe. Windows may warn you, because the program isn't signed.
+     3. When Windows asks about the network, allow private and public networks.
+
+  🐧 Linux
+     1. Copy this folder to where you want to keep it, and open a terminal in it.
+     2. chmod +x KwaanServer
+     3. ./KwaanServer
+     To start it together with the computer, look into the file kwaan.service in the folder "Help".
+
+
+👫 PLAY TOGETHER - choose one way
+
+  Open the file server_config.txt. The first start makes it. Change one line, save it, and start the server again.
+  What each line does is in the file "Settings explained.txt" in the folder "Help".
+
+  🌍 Over the internet
+     address = your public address
+     Your router also has to forward port 33679 (UDP) to this computer.
+
+  🔒 With Tailscale, only for people you know
+     address = this computer's number in Tailscale. It starts with 100.
+     No router needed, and nobody else can reach your server.
+
+  📋 In the list of someone else
+     list = the address of that server
+     No router needed, and your address stays hidden from the players. The owner of the list has to allow your world once.
+
+
+🎮 PLAY
+
+  Everyone puts the same file config.xml next to Kwaan.exe, you too. The server makes it for you, in the folder "For all players".
+  Then start KWAAN in Steam.
+
+  Friends can join over the internet, but you can't? Many routers can't lead you to your own address.
+  Then write 127.0.0.1 as the address into the config.xml next to your own game.
+
+
+💡 GOOD TO KNOW
+
+  ❓ Type "help" into the server's window to see what you can do.
+  💾 Type "stop" to save and stop.
+  📦 Your world is in the folder "Save". Copy it for a backup, and don't give it to anyone.
