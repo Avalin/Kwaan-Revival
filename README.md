@@ -1,6 +1,8 @@
 # 🌳 Kwaan Revival
 
-KWAAN is back! Ankama closed the original servers, so this is a new one. You play with the original game from Steam, on a friend's world or your own.
+KWAAN is back! Ankama closed the original servers, so this is a new one. You play with the original game from Steam, on a friend's world or your own. 
+
+If you're the one hosting, you can start by downloading the [`latest KWAANServer release`](https://github.com/Avalin/Kwaan-Revival/releases).
 
 ![Two Dwaals in the same world](KWAANServer/two-games.jpg)
 
