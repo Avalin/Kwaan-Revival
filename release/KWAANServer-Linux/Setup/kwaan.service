@@ -1,0 +1,37 @@
+# Lets a Linux computer start the KWAAN server by itself, and again after a crash or a restart of the computer.
+#
+# Open a terminal in the folder KWAANServer-Linux and type:
+#
+#   sudo useradd --system kwaan
+#   sudo mkdir /opt/kwaan
+#   sudo cp -r KwaanServer Setup /opt/kwaan/
+#
+# Have you started the server before? Then stop it, and take your settings and your world along:
+#
+#   sudo cp -r server_config.txt players.txt Save /opt/kwaan/
+#
+# Then type:
+#
+#   sudo chmod +x /opt/kwaan/KwaanServer
+#   sudo chown -R kwaan /opt/kwaan
+#   sudo cp Setup/kwaan.service /etc/systemd/system/
+#   sudo systemctl enable --now kwaan
+#
+# From now on, the server's folder is /opt/kwaan. The config.xml for the players is in /opt/kwaan/Setup.
+#
+# To read what the server says:   journalctl -u kwaan -f
+# To save and stop it:            sudo systemctl stop kwaan
+
+[Unit]
+Description=KWAAN server
+Wants=network-online.target
+After=network-online.target tailscaled.service
+
+[Service]
+User=kwaan
+ExecStart=/opt/kwaan/KwaanServer
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

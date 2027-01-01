@@ -1,0 +1,6 @@
+<!-- The way to a KWAAN server, the same for everyone. This file belongs next to Kwaan.exe. Delete it to undo that. -->
+<!-- Replace 127.0.0.1 with the address of the server. If the server runs on this computer, you can leave it. -->
+<config noDatabase="true">
+	<masterHost value="127.0.0.1"/>
+	<masterPort value="33679"/>
+</config>

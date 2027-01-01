@@ -1,0 +1,96 @@
+🌳 KWAAN SERVER - GUIDE
+
+With this, your computer becomes a server for the game KWAAN.
+Everyone who plays needs KWAAN in Steam.
+
+
+📁 WHAT YOU HAVE NOW
+
+  KWAANServer-Windows      the server's folder
+     KwaanServer.exe       the server
+     Setup
+        Guide.txt          this guide
+        config.xml         for the game. Don't use it yet, step 2 puts your address into it
+
+  🐧 On Linux, the folder is called KWAANServer-Linux, and the server is called KwaanServer.
+
+  ⚠️ This guide also names other files. They are not missing: the server makes them in step 2.
+
+
+1️⃣ PUT THE SERVER IN ITS PLACE
+
+  Move the whole folder KWAANServer-Windows to where it can stay, for example into your Documents.
+  Your world will be saved in it.
+
+
+2️⃣ START THE SERVER ONCE
+
+  🪟 Windows: open the folder KWAANServer-Windows and double-click KwaanServer.exe.
+     "Windows protected your PC"? Choose "More info", then "Run anyway". The program just isn't signed.
+     Windows asks about the network? Allow private and public networks.
+
+  🐧 Linux: open a terminal in the folder KWAANServer-Linux and type these two lines:
+     chmod +x KwaanServer
+     ./KwaanServer
+
+  Wait until the server's window says "Ready". Now there are new files:
+
+  KWAANServer-Windows
+     server_config.txt             🆕 your settings
+     players.txt                   🆕 who has joined
+     Save                          🆕 your world and all Dwaals
+     Setup
+        config.xml                 ✅ now has your LAN address in it
+        How to join.txt            🆕 a short guide for your friends
+        Settings explained.txt     🆕 what each line in server_config.txt does
+
+
+3️⃣ PLAY
+
+  1. In Steam, right-click KWAAN, then choose "Manage" and "Browse local files".
+     The game's folder opens. Kwaan.exe is in it.
+  2. Copy config.xml from KWAANServer-Windows\Setup into the game's folder, next to Kwaan.exe.
+  3. Keep the server running, and start KWAAN in Steam.
+
+
+4️⃣ PLAY WITH FRIENDS
+
+  🏠 Friends in your home, in the same network
+     Give them two files from KWAANServer-Windows\Setup: config.xml and How to join.txt. That's all!
+
+  🌍 Friends who live elsewhere
+     1. Type "stop" into the server's window.
+     2. Open server_config.txt in the folder KWAANServer-Windows. Change one line in it (see below), and save it.
+     3. Start KwaanServer.exe again. It writes the new address into Setup\config.xml.
+     4. Copy the new config.xml next to your own Kwaan.exe again, and send your friends the two files from Setup.
+
+     Which line? Choose one of these three ways:
+
+     🌐 Over the internet
+        address = 203.0.113.5
+        Write your own public address there. Search the web for "what is my IP" to find it.
+        Your router also has to forward port 33679 (UDP) to this computer.
+
+     🔒 With Tailscale, only for people you know
+        address = 100.101.102.103
+        Write this computer's number in Tailscale there. It always starts with 100.
+        Your friends need Tailscale too. Your router can stay as it is.
+
+     📋 In the list of someone else
+        list = 203.0.113.5
+        Write the address of their server there. The players don't see your address, and your router can stay as it is.
+        The owner of the list has to allow your world once.
+
+  🔁 Your friends can join, but you can't? Many routers can't lead you to your own address.
+     Open the config.xml next to your own Kwaan.exe, and write 127.0.0.1 as the address.
+
+
+💡 GOOD TO KNOW
+
+  ❓ Type "help" into the server's window to see what you can do there.
+  💾 Type "stop" to save your world and stop the server.
+  🔄 You started the server again? Then start the game again too, or you only see an empty sky.
+  📦 For a backup, stop the server and copy the folder Save.
+  🎁 Someone else wants a server too? Give them only KwaanServer.exe and Guide.txt.
+     The other files have your address, your world and your players in them.
+  🐧 Linux can start the server by itself. Open the file kwaan.service in KWAANServer-Linux/Setup, it explains how.

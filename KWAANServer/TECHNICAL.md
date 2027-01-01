@@ -1,6 +1,6 @@
 # Behind the scenes of the KWAAN server
 
-For the curious, and for everyone who wants to change something. To play or host, you only need [the guide](../README.md).
+For the curious, and for everyone who wants to change something. To play or host, you only need [the README](../README.md).
 
 - [What happens when someone joins](#what-happens-when-someone-joins)
 - [How the shared list works](#how-the-shared-list-works)
@@ -43,7 +43,7 @@ The server was attacked with 20,000 junk packets, faked addresses, thousands of 
 - **Blocking has the same limit.** While new players are welcome, a blocked person could come back with another number and another name.
 - **It is a small program with few rights to abuse:** it only opens one port, only reads and writes its own folder, and never starts another program.
 - **Nothing is encrypted.** The game cannot do that.
-- **Guests learn your home address**, as with every server at home. They do not if your world is in [someone else's list](../README.md#-one-list-with-many-worlds).
+- **Guests learn your home address**, as with every server at home. They do not if your world is in [someone else's list](../Documentation/Shared-Worlds.md).
 - **A strong attack can still fill your internet connection.** No program on your computer can prevent that.
 - **Guests are trusted to play fairly.** The game itself decides where a Dwaal is and what it has explored, so someone with a changed game could cheat.
 - **No security expert has checked it.** So better do not post your address in public, and close the port when you do not need it. The safest way is Tailscale, because then strangers cannot even try.
@@ -92,7 +92,7 @@ The server was attacked with 20,000 junk packets, faked addresses, thousands of 
 | Names | Every name exists only once. The game has no message for that, and nobody wrote about it ([more](../Reference/Research/FORUM-FINDINGS.md#could-two-dwaals-have-the-same-name)) |
 | Ritual demands | Picks creatures that fit Kwaan's height, and asks for more as he grows |
 | Ritual dance | Everyone dances for 10 seconds, near the hut |
-| Kwaan's mood | Falls by one for every day without the first ritual step, also when nobody played or the server was off. **At 0 he looks dead, but nothing is erased**, and the first step brings him back. At launch the original ended such worlds, but later it left them open. [The settings](../README.md#-settings) can change all of this |
+| Kwaan's mood | Falls by one for every day without the first ritual step, also when nobody played or the server was off. **At 0 he looks dead, but nothing is erased**, and the first step brings him back. At launch the original ended such worlds, but later it left them open. [The settings](../Documentation/Settings.md) can change all of this |
 | New world | Starts with 50 maana. **The tree is the original one, read from players' screenshots.** It also has the branches that players painted at the launch, which the original worlds did not start with. Only the bark that appears after level 34 is a guess ([more](../Reference/Research/STARTING-TREE.md)) |
 | Gravity room | It was closed in the original. From level 25 (a setting), a chest on the hatch in the pit holds the Key Card, and the hatch lets its owner through ([more](../Reference/Research/GRAVITY-ROOM.md)) |
 | Coming back after dying | 10 steps above the booth, or the character would slip into the ground |
