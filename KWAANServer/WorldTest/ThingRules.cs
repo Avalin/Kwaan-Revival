@@ -1,5 +1,6 @@
 using System.Numerics;
 using KwaanGame;
+using KwaanNetwork;
 using KwaanWorld;
 using static WorldTest.Program;
 
@@ -64,6 +65,23 @@ internal static class ThingRules
             if (level == 0)
                 Expect(test.World.Save.Dirt[Zone.Id], before + 1, "dirt afterwards");
             return phases;
+        }
+    }
+
+    [Rule("Dirt lies on the ground, also for someone who comes later")]
+    private static void DirtOnGround()
+    {
+        var test = new TestWorld();
+        var player = test.Join();
+        test.Heard(player);
+        test.World.Zones.Add(Zone, World.Settings.PollutionPerLevel);
+        foreach (var someone in (Player[])[player, test.Join("Later")])
+        {
+            var dirt = new MessageReader(test.Heard(someone).Single(call => call.Name == "SynchronizeInteractiveZone").Values);
+            Expect(dirt.Int32(), Zone.Id, "zone");
+            Expect(dirt.Int32(), 1, "dirt level");
+            Expect(dirt.Single(), Zone.X + Zone.Width / 2, "middle of the dirt");
+            Expect(dirt.Single(), Zone.Y, "height of the dirt");
         }
     }
 

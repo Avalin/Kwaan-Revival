@@ -63,7 +63,9 @@ internal sealed class Zones(World world)
 
     private static bool IsWithinWidth(Zone zone, Vector3 position) => position.X >= zone.X && position.X <= zone.X + zone.Width;
 
-    private void Write(MessageWriter writer, Zone zone) => writer.Int32(zone.Id).Int32(LevelOf(zone)).Position(zone.Middle());
+    /// <summary>The game draws the dirt upwards from this place, so it has to be the ground itself: the bottom of the zone.</summary>
+    private void Write(MessageWriter writer, Zone zone) =>
+        writer.Int32(zone.Id).Int32(LevelOf(zone)).Position(zone.Middle() with { Y = zone.Y });
 }
 
 internal static class ZoneExtensions

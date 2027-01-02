@@ -15,7 +15,7 @@ internal sealed class World
     // Objects do not need more than this, and it saves work.
     private const int ObjectTickInterval = 100;
 
-    private readonly Action<Player, byte[]> m_send;
+    private readonly Action<Player, byte[], bool> m_send;
     private readonly Action<string> m_log;
     private readonly List<Player> m_players = [];
     private readonly List<Player> m_loadingPlayers = [];
@@ -28,9 +28,9 @@ internal sealed class World
     private long m_nextObjectTick;
 
     /// <param name="options">What the owner of the server decided.</param>
-    /// <param name="send">Sends a message to one player.</param>
+    /// <param name="send">Sends a message to one player. The last value says whether it may get lost on the way.</param>
     /// <param name="timeZone">Hours from UTC. A new day starts at midnight there.</param>
-    internal World(WorldSave save, WorldOptions options, int timeZone, DateTime time, Action<Player, byte[]> send, Action<string> log)
+    internal World(WorldSave save, WorldOptions options, int timeZone, DateTime time, Action<Player, byte[], bool> send, Action<string> log)
     {
         Save = save;
         Options = options;
@@ -211,7 +211,7 @@ internal sealed class World
             var appearance = worldObject.Appearance();
             existing.ShortNumber(appearance.Length).Bytes(appearance);
         }
-        m_send(player, existing.ToArray());
+        m_send(player, existing.ToArray(), false);
 
         player.Step = JoinStep.InWorld;
         m_players.Add(player);
@@ -232,7 +232,7 @@ internal sealed class World
         player.Body.Leave();
         Forget(player.Body);
         foreach (var someone in m_players)
-            m_send(someone, WorldMessage.ToEveryone(SystemMessage.RemovePlayersObjects).UInt16(player.Number).ToArray());
+            m_send(someone, WorldMessage.ToEveryone(SystemMessage.RemovePlayersObjects).UInt16(player.Number).ToArray(), false);
         Chat.Tell(ChatEvent.Left, player);
     }
 
@@ -246,7 +246,7 @@ internal sealed class World
         AddReceiver(worldObject.Number, worldObject);
         var appearance = worldObject.Appearance();
         foreach (var player in m_players)
-            m_send(player, appearance);
+            m_send(player, appearance, false);
         return worldObject;
     }
 
@@ -257,23 +257,25 @@ internal sealed class World
         var message = WorldMessage.ObjectDisappears(worldObject.Number).ToArray();
         Forget(worldObject);
         foreach (var player in m_players)
-            m_send(player, message);
+            m_send(player, message, false);
     }
 
     /// <summary>Calls one of the game's own methods on an object in that player's game.</summary>
-    internal void Call(Player player, ushort objectNumber, string name, Action<MessageWriter>? writeValues = null)
+    /// <param name="mayGetLost">For what is out of date a moment later. Then nothing that comes after it has to wait if it gets lost.</param>
+    internal void Call(Player player, ushort objectNumber, string name, Action<MessageWriter>? writeValues = null, bool mayGetLost = false)
     {
         var message = WorldMessage.ToPlayer(player.Number, objectNumber, name, Now);
         writeValues?.Invoke(message);
-        m_send(player, message.ToArray());
+        m_send(player, message.ToArray(), mayGetLost);
     }
 
-    internal void CallEveryone(ushort objectNumber, string name, Action<MessageWriter>? writeValues = null, Player? except = null)
+    internal void CallEveryone(
+        ushort objectNumber, string name, Action<MessageWriter>? writeValues = null, Player? except = null, bool mayGetLost = false)
     {
         foreach (var player in m_players)
         {
             if (player != except)
-                Call(player, objectNumber, name, writeValues);
+                Call(player, objectNumber, name, writeValues, mayGetLost);
         }
     }
 

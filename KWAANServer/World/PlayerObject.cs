@@ -230,7 +230,9 @@ internal sealed class PlayerObject(World world, Player player) : WorldObject(wor
     private void MoveTongue(Vector3 position, Vector3 velocity, Vector3 anchor)
     {
         Position = position;
-        PassOn("MoveOok", message => message.Position(position).Position(velocity).Position(anchor));
+
+        // The game sends this ten times a second while the character swings, and does not repeat it either.
+        CallOthers(player, "MoveOok", message => message.Position(position).Position(velocity).Position(anchor), mayGetLost: true);
     }
 
     private void LoosenTongue(Vector3 position, Vector3 velocity)

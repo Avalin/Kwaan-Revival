@@ -71,6 +71,8 @@ The server was attacked with 20,000 junk packets, faked addresses, thousands of 
 
 **Bad connections:** the checks lose a fifth of all packets, and delay and repeat others. In about 1 of 45 tries, joining once took more than 40 seconds, because the server ignored a message that came too early. That is fixed since 2026-12-30. A check of its own proves it, and 44 more tries went well.
 
+**Lag:** the server repeats what gets lost, and everything after it has to wait until then. How soon it repeats something depends on the ping, from 100 to 250 ms. The steps of a swinging tongue come ten times a second and are not repeated, as in the game itself. Both are new since 2027-01-02, and were only checked with an imitated bad connection.
+
 **Not tested:** another computer or a connection through a router, a real Tailscale network, a rented computer, more than two real games at once, and in the real game the windmill, the pirate platform and locked doors.
 
 ## Known gaps
@@ -120,7 +122,7 @@ dotnet publish KWAANServer\KwaanServer -p:PublishProfile=windows
 dotnet publish KWAANServer\KwaanServer -p:PublishProfile=linux
 ```
 
-The rules of the world have 65 checks. They need no game and take a few seconds:
+The rules of the world have 67 checks. They need no game and take a few seconds:
 
 ```powershell
 dotnet run --project KWAANServer\WorldTest

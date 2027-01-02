@@ -19,6 +19,9 @@ internal sealed class WorldImitation : uLink.MonoBehaviour
 
     private static readonly TimeSpan s_visitLength = TimeSpan.FromSeconds(2);
 
+    /// <summary>Where the second player swings.</summary>
+    private static readonly Vector3 s_swing = new(-4300, 1800, 0);
+
     /// <summary>What else the game can be told to create, and whether it wants to know more about it.</summary>
     private static readonly string[] s_thingNames =
     [
@@ -31,6 +34,7 @@ internal sealed class WorldImitation : uLink.MonoBehaviour
 
     private readonly List<string> m_order = [];
     private readonly List<NetworkPlayer> m_others = [];
+    private int m_swings;
     private readonly List<(string Name, int Number, int FirstValue)> m_things = [];
     private NetworkConnectionError? m_refusal;
     private bool m_connected;
@@ -78,7 +82,17 @@ internal sealed class WorldImitation : uLink.MonoBehaviour
         var limit = TimeSpan.FromSeconds(8);
         world.Join(account, port, limit);
         Program.Loop(() => world.m_player != null, limit);
-        Program.Loop(() => false, s_visitLength);
+        var nextSwing = DateTime.UtcNow;
+        Program.Loop(() =>
+        {
+            // As often as the game does while the character swings, and just as carelessly.
+            if (world.m_player != null && DateTime.UtcNow >= nextSwing)
+            {
+                nextSwing = DateTime.UtcNow.AddSeconds(0.1);
+                world.m_player.networkView.UnreliableRPC("MoveOok", uLink.RPCMode.Server, s_swing, Vector3.zero, s_swing);
+            }
+            return false;
+        }, s_visitLength);
         var isRight = needsCompany ? world.m_others.Count > 0 : world.m_player != null;
         world.Leave();
         return isRight;
@@ -196,6 +210,7 @@ internal sealed class WorldImitation : uLink.MonoBehaviour
         Program.Loop(() => m_others.Count > before, limit + limit);
         var passed = Program.Check("a second player appears as someone else", m_others.Count == before + 1 && !m_others.Contains(Network.player));
         Program.Loop(() => m_others.Count == before, limit + s_visitLength);
+        passed &= Program.Check("the second player's swinging could be seen", m_swings > 0);
         return passed & Program.Check("the second player disappears after leaving", m_others.Count == before);
     }
 
@@ -274,6 +289,13 @@ internal sealed class WorldImitation : uLink.MonoBehaviour
         }
 
         private void OnDestroy() => s_instance.m_others.Remove(m_owner);
+
+        [RPC]
+        private void MoveOok(Vector3 position, Vector3 velocity, Vector3 anchor)
+        {
+            if ((position - s_swing).sqrMagnitude < 1f && (anchor - s_swing).sqrMagnitude < 1f)
+                s_instance.m_swings++;
+        }
     }
 
     private sealed class Thing : uLink.MonoBehaviour

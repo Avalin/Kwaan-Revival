@@ -249,6 +249,55 @@ internal static class Attacks
         }
     }
 
+    [Check("What gets lost is sent again sooner if the line is short, and the server's owner hears about a bad one")]
+    private static void MeasureLine()
+    {
+        const int port = 7298;
+        const int messages = 10;
+        const int minute = 60_000;
+
+        using var transport = new Transport(IPAddress.Loopback, port);
+        var entrance = transport.AddEntrance("x", pingInterval: 50, timeout: 10_000);
+        Connection? connection = null;
+        entrance.ContentReceived += (sender, _) => connection = sender;
+        using var visitor = new Visitor("127.0.0.1", port, "x");
+        visitor.Connect();
+        Run(() => visitor.IsConnected, 5);
+        visitor.Send([1]);
+        Expect(Run(() => connection?.Ping != null, 5), "the ping to be known");
+        Expect(connection!.Ping < 50, $"a short ping on this computer, not {connection.Ping} ms");
+        visitor.GuessPong();
+        Run(() => false, 0.1);
+        Expect(connection.Ping < 50, "an invented answer not to count");
+
+        var report = new LineReport(connection, now: 0);
+        Expect(report.FindTrouble(minute) == null && report.Summary != null, "nothing to say about a good line");
+        visitor.Confirms = false;
+        for (var i = 0; i < messages; i++)
+            entrance.Send(connection, [1]);
+        var before = connection.Traffic.Repeated;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Expect(Run(() => connection.Traffic.Repeated - before == messages, 5), "everything to be sent again");
+        Expect(clock.ElapsedMilliseconds is >= 90 and < 240, $"that to take about 100 ms, not {clock.ElapsedMilliseconds}");
+        var trouble = report.FindTrouble(2 * minute);
+        Expect(trouble?.Contains($"{messages} of {messages} messages") == true, $"the owner to hear about it, not \"{trouble}\"");
+        visitor.Confirms = true;
+        Expect(Run(() => connection.HasEverything, 5), "everything to arrive in the end");
+        Expect(report.FindTrouble(3 * minute), null, "what is said about the next minute");
+
+        bool Run(Func<bool> until, double seconds)
+        {
+            for (var end = Environment.TickCount64 + seconds * 1000; Environment.TickCount64 < end; Thread.Sleep(1))
+            {
+                transport.Tick();
+                visitor.Tick();
+                if (until())
+                    return true;
+            }
+            return false;
+        }
+    }
+
     [Check("A game that was restarted gets in, even if it has the same port and its confirmation gets lost")]
     private static void RestartGame()
     {

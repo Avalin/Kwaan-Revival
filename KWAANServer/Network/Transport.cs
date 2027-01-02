@@ -304,7 +304,11 @@ public sealed class Transport : IDisposable
         var reader = new MessageReader(payload);
         switch ((ControlKind)reader.Byte())
         {
-            case ControlKind.Connect or ControlKind.ConnectionEstablished or ControlKind.Pong:
+            case ControlKind.Pong:
+                connection.ReceivePong(reader.Int64(), Now);
+                Greet(connection.Address, payload); // See below.
+                break;
+            case ControlKind.Connect or ControlKind.ConnectionEstablished:
                 // Usually a repeated message, or the answer to a usual ping. But the game may also have been restarted
                 // and got the same port again. Then the old connection stays until the new one is certain.
                 Greet(connection.Address, payload);
@@ -426,7 +430,7 @@ public sealed class Transport : IDisposable
         }
         else if (Now >= connection.NextSignal)
         {
-            connection.Outbox.Add(Message.Write(Message.Control(ControlKind.Ping).Int64(Now).Int64(DateTime.Now.ToBinary())));
+            connection.Outbox.Add(connection.StartPing(Now));
             connection.NextSignal = Now + entrance.PingInterval;
         }
     }

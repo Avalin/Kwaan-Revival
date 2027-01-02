@@ -37,6 +37,15 @@ If you want the double-click to work too, put a text file called `steam_appid.tx
 
 The server was restarted while your game was open. Restart the game too.
 
+## Someone jumps around, or doors answer late
+
+Look at the server's window. Once a minute, it tells you who has a bad connection. When someone leaves, it sums up how theirs was:
+
+> Indie's connection: ping 48 ms. Late or lost on the way to this player: 12 of 3100 messages. On the way here: 9 of 2800
+
+- **More than 1 in 100 messages late or lost, or a ping over 250 ms:** it's that player's connection, or yours if it happens to everyone. A cable instead of Wi-Fi often helps.
+- **Much less than that, but it still lags:** it's probably not the connection.
+
 ## Port forwarding just won't work
 
 Your internet provider may share one address between several customers. Use [Tailscale](Hosting.md#with-tailscale), or put your world into [a friend's list](Shared-Worlds.md).

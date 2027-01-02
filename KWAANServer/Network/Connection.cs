@@ -19,8 +19,13 @@ public sealed class Connection
     // Messages may overtake each other, but not by more than this.
     private const int MaxAhead = 256;
 
-    private const int FirstResendDelay = 250;
+    // In milliseconds. How long to wait for a confirmation before sending something again. The first time this depends on the ping,
+    // because everything that was sent later has to wait for it on the other side. After that it doubles every time.
+    private const int ShortestFirstDelay = 100;
+    private const int LongestFirstDelay = 250;
     private const int MaxResendDelay = 4000;
+
+    private const int PingsToRemember = 4;
 
     // More than the game sends before its player is let in. How many seconds' worth of it may come at once is the last number.
     private const int MessagesPerSecondFromStrangers = 50;
@@ -30,7 +35,9 @@ public sealed class Connection
     private readonly Dictionary<ushort, (MessageKind Kind, byte[] Payload)> m_early = [];
     private readonly MessageWriter m_acknowledgements = new();
     private readonly List<byte[]> m_parts = [];
+    private readonly Queue<int> m_pings = [];
 
+    private long? m_pingedAt;
     private ushort m_nextToSend;
     private ushort m_nextToReceive;
     private ushort m_nextUnreliable;
@@ -57,6 +64,15 @@ public sealed class Connection
 
     /// <summary>Whether everything that was sent to this visitor has arrived there.</summary>
     public bool HasEverything => m_unconfirmed.Count == 0;
+
+    /// <summary>
+    /// How many milliseconds it takes until an answer is here, or null while that is not known. This is the best of the last few times,
+    /// because a game that is busy, for example with loading, answers late.
+    /// </summary>
+    public int? Ping { get; private set; }
+
+    /// <summary>How much went in both directions so far.</summary>
+    public Traffic Traffic { get; private set; }
 
     /// <summary>What this visitor is connected to.</summary>
     internal Entrance Entrance { get; }
@@ -123,6 +139,25 @@ public sealed class Connection
         return true;
     }
 
+    /// <summary>Returns a ping. The other side sends the time in it back.</summary>
+    internal byte[] StartPing(long now)
+    {
+        m_pingedAt = now;
+        return Message.Write(Message.Control(ControlKind.Ping).Int64(now).Int64(DateTime.Now.ToBinary()));
+    }
+
+    /// <param name="pingedAt">The time that came back. Only that of the last ping counts, and only once, so nobody can invent one.</param>
+    internal void ReceivePong(long pingedAt, long now)
+    {
+        if (pingedAt != m_pingedAt)
+            return;
+        m_pingedAt = null;
+        if (m_pings.Count == PingsToRemember)
+            m_pings.Dequeue();
+        m_pings.Enqueue((int)(now - pingedAt));
+        Ping = m_pings.Min();
+    }
+
     internal void Send(byte[] content, long now)
     {
         if (content.Length <= MaxContentSize)
@@ -153,7 +188,12 @@ public sealed class Connection
         // Repeated messages are acknowledged too, because the first acknowledgement may have been lost.
         m_acknowledgements.Byte((byte)Message.ContentChannel).UInt16(number);
         if (ahead >= 0)
+        {
+            var isNew = !m_early.ContainsKey(number);
+            var isFirstAfterGap = ahead > 0 && m_early.Count == 0;
+            Traffic = Traffic with { Received = Traffic.Received + (isNew ? 1 : 0), Missed = Traffic.Missed + (isFirstAfterGap ? 1 : 0) };
             m_early[number] = (kind, payload);
+        }
 
         while (m_early.Remove(m_nextToReceive, out var next))
         {
@@ -179,6 +219,9 @@ public sealed class Connection
 
         foreach (var message in m_unconfirmed.Where(message => now >= message.NextAttempt))
         {
+            if (!message.IsRepeated)
+                Traffic = Traffic with { Repeated = Traffic.Repeated + 1 };
+            message.IsRepeated = true;
             message.Delay = Math.Min(message.Delay * 2, MaxResendDelay);
             message.NextAttempt = now + message.Delay;
             Outbox.Add(message.Bytes);
@@ -190,9 +233,15 @@ public sealed class Connection
         var number = m_nextToSend;
         m_nextToSend = MessageNumber.Next(number);
         var bytes = Message.Write(kind, Message.ContentChannel, number, payload);
-        m_unconfirmed.Add(new Unconfirmed(number, bytes, now) { Delay = FirstResendDelay, NextAttempt = now + FirstResendDelay });
+        var delay = FirstResendDelay();
+        m_unconfirmed.Add(new Unconfirmed(number, bytes, now) { Delay = delay, NextAttempt = now + delay });
+        Traffic = Traffic with { Sent = Traffic.Sent + 1 };
         Outbox.Add(bytes);
     }
+
+    /// <summary>The same as in the game's own library, but within limits: a confirmation usually takes one ping, and sometimes two.</summary>
+    private int FirstResendDelay() =>
+        Ping is { } ping ? (int)Math.Clamp(25 + 2.2 * ping, ShortestFirstDelay, LongestFirstDelay) : LongestFirstDelay;
 
     /// <summary>Returns the whole content when this was its last part. Parts arrive in order here.</summary>
     private byte[]? AddPart(byte[] payload)
@@ -220,5 +269,18 @@ public sealed class Connection
         internal int Delay { get; set; }
 
         internal long NextAttempt { get; set; }
+
+        internal bool IsRepeated { get; set; }
     }
+}
+
+/// <summary>Counts the messages of a connection that must arrive. Those that may get lost are not in here.</summary>
+/// <param name="Sent">To the other side.</param>
+/// <param name="Repeated">How many of those were not confirmed in time, so they were sent again.</param>
+/// <param name="Received">From the other side.</param>
+/// <param name="Missed">How often something was missing when a later message was here already.</param>
+public readonly record struct Traffic(int Sent, int Repeated, int Received, int Missed)
+{
+    public static Traffic operator -(Traffic after, Traffic before) => new(
+        after.Sent - before.Sent, after.Repeated - before.Repeated, after.Received - before.Received, after.Missed - before.Missed);
 }

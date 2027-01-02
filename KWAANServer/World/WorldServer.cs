@@ -42,6 +42,9 @@ public sealed class WorldServer : IDisposable
     /// <summary>Whose character is on its way.</summary>
     private readonly HashSet<Connection> m_expected = [];
 
+    /// <summary>For everyone who has loaded the level.</summary>
+    private readonly Dictionary<Connection, LineReport> m_lines = [];
+
     private ushort m_lastPlayerNumber;
     private long m_nextSave = SaveInterval;
     private bool m_mustSave;
@@ -107,6 +110,11 @@ public sealed class WorldServer : IDisposable
         {
             if (Now - refusedAt >= (connection.HasEverything ? RefusalTime : MaxRefusalTime))
                 m_entrance.Disconnect(connection); // This also removes it from the list.
+        }
+        foreach (var (connection, line) in m_lines)
+        {
+            if (line.FindTrouble(Now) is { } trouble)
+                m_log($"{m_players[connection]} has a bad connection: {trouble}");
         }
         if (World.HasEnded)
         {
@@ -187,7 +195,13 @@ public sealed class WorldServer : IDisposable
         return !m_mustSave;
     }
 
-    private void Send(Player player, byte[] message) => m_entrance.Send(m_connections[player], message);
+    private void Send(Player player, byte[] message, bool mayGetLost)
+    {
+        if (mayGetLost)
+            m_entrance.SendUnreliably(m_connections[player], message);
+        else
+            m_entrance.Send(m_connections[player], message);
+    }
 
     private void Receive(Connection connection, byte[] content)
     {
@@ -218,6 +232,7 @@ public sealed class WorldServer : IDisposable
         if (player.Step == JoinStep.LoadingLevel && message is { ObjectNumber: GameManager.Number, Name: "OnGameLevelLoaded" })
         {
             World.Enter(player);
+            m_lines.Add(m_connections[player], new LineReport(m_connections[player], Now));
             m_log($"{player} is in the world");
         }
         else
@@ -293,6 +308,8 @@ public sealed class WorldServer : IDisposable
         World.Leave(player);
         m_connections.Remove(player);
         m_log($"{player} left");
+        if (m_lines.Remove(connection, out var line) && line.Summary is { } summary)
+            m_log($"{player}'s connection: {summary}");
         m_characters.Return(player.Account);
         Save();
     }

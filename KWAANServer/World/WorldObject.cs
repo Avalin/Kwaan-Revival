@@ -70,8 +70,8 @@ internal abstract class WorldObject(World world, ObjectNames names, Vector3 posi
     protected void CallEveryone(string name, Action<MessageWriter>? writeValues = null) =>
         World.CallEveryone(Number, name, writeValues);
 
-    protected void CallOthers(Player except, string name, Action<MessageWriter>? writeValues = null) =>
-        World.CallEveryone(Number, name, writeValues, except);
+    protected void CallOthers(Player except, string name, Action<MessageWriter>? writeValues = null, bool mayGetLost = false) =>
+        World.CallEveryone(Number, name, writeValues, except, mayGetLost);
 }
 
 /// <param name="OnServer">The game ignores this one.</param>

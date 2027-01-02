@@ -7,7 +7,8 @@ using KwaanWorld;
 namespace WorldTest;
 
 /// <summary>A call that a player's game received.</summary>
-internal sealed record Call(ushort ObjectNumber, string Name, byte[] Values)
+/// <param name="MayGetLost">Whether the network would not repeat it.</param>
+internal sealed record Call(ushort ObjectNumber, string Name, byte[] Values, bool MayGetLost)
 {
     /// <summary>All values, if they are whole numbers.</summary>
     internal int[] Numbers
@@ -125,7 +126,7 @@ internal sealed class TestWorld
 
     internal static void Give(Player player, params int[] items) => player.Character.Items.AddRange(items);
 
-    private void Record(Player player, byte[] message)
+    private void Record(Player player, byte[] message, bool mayGetLost)
     {
         const int named = 0x2A;
 
@@ -136,6 +137,6 @@ internal sealed class TestWorld
         var number = reader.UInt16();
         var name = reader.Text();
         reader.UInt16();
-        m_calls[player].Add(new Call(number, name, reader.Rest().ToArray()));
+        m_calls[player].Add(new Call(number, name, reader.Rest().ToArray(), mayGetLost));
     }
 }

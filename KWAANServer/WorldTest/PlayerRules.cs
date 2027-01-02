@@ -26,6 +26,26 @@ internal static class PlayerRules
         Expect(test.World.Maana.Amount, maana - World.Settings.Respawns.All.Length, "maana");
     }
 
+    [Rule("Others see someone swing, and only the steps in between may get lost")]
+    private static void Swing()
+    {
+        var test = new TestWorld();
+        var player = test.Join();
+        var other = test.Join("Other");
+        test.Heard(player);
+        test.Heard(other);
+        var place = player.Body.Position + new Vector3(10, 20, 0);
+        test.Send(player, player.Body, "AttachOok", message => message.Position(place));
+        test.Send(player, player.Body, "MoveOok", message => message.Position(place).Position(Vector3.UnitX).Position(place));
+        test.Send(player, player.Body, "DettachOok", message => message.Position(place).Position(Vector3.UnitX));
+        test.Send(player, player.Body, "MoveTo", message => message.Position(place).Position(Vector3.UnitX));
+        var heard = test.Heard(other);
+        Expect(string.Join(' ', heard.Select(call => call.Name)), "AttachOok MoveOok DettachOok MoveTo", "what the other one hears");
+        Expect(heard.Single(call => call.MayGetLost).Name, "MoveOok", "the call that may get lost");
+        Expect(test.Heard(player).Count, 0, "what the player hears about it");
+        Expect(player.Body.Position, place, "the place");
+    }
+
     [Rule("The introduction leads through both stories to that of the Taaz")]
     private static void Introduction()
     {
